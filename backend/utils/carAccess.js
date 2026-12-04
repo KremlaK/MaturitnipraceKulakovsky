@@ -18,4 +18,9 @@ async function getOwnedCar(carId, userId) {
   return prisma.car.findFirst({ where: { id: carId, ownerId: userId } });
 }
 
-module.exports = { getAccessibleCar, getOwnedCar };
+// Má uživatel přístup k autu (načtenému i se shares)? Majitel nebo sdílené auto.
+function canAccess(car, userId) {
+  return !!car && (car.ownerId === userId || car.shares.some((s) => s.userId === userId));
+}
+
+module.exports = { getAccessibleCar, getOwnedCar, canAccess };

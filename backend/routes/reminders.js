@@ -1,7 +1,7 @@
 const express = require('express');
 const prisma = require('../prisma/client');
 const authMiddleware = require('../middleware/auth');
-const { getAccessibleCar } = require('../utils/carAccess');
+const { getAccessibleCar, canAccess } = require('../utils/carAccess');
 
 const router = express.Router();
 
@@ -137,6 +137,54 @@ router.delete('/:id', async (req, res) => {
     await prisma.reminder.delete({ where: { id: req.params.id } });
 
     res.json({ message: 'Připomínka byla smazána.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
+  }
+});
+
+const REMINDER_TYPES = ['VYMENA_OLEJE', 'STK', 'EMISE', 'POJISTENI', 'VYMENA_PNEUMATIK', 'VLASTNI'];
+
+// PUT /api/reminders/:id – úprava připomínky (majitel i sdílený uživatel)
+router.put('/:id', async (req, res) => {
+  try {
+    const reminder = await prisma.reminder.findUnique({
+      where: { id: req.params.id },
+      include: { car: { include: { shares: true } } },
+    });
+    if (!reminder || !canAccess(reminder.car, req.userId)) {
+      return res.status(404).json({ error: 'Připomínka nenalezena.' });
+    }
+
+    const { type, notes, dueDate, emailAlert } = req.body;
+    const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
+    const dueMileage = req.body.dueMileage ? Number(req.body.dueMileage) : null;
+    if (!REMINDER_TYPES.includes(type) || !title) {
+      return res.status(400).json({ error: 'Typ a název jsou povinné.' });
+    }
+    if (!dueDate && !dueMileage) {
+      return res.status(400).json({ error: 'Zadej alespoň datum nebo nájezd, kdy má připomínka platit.' });
+    }
+    if (dueMileage !== null && (!Number.isInteger(dueMileage) || dueMileage < 0)) {
+      return res.status(400).json({ error: 'Nájezd musí být celé kladné číslo.' });
+    }
+
+    const newDate = dueDate ? new Date(dueDate) : null;
+    const dueChanged = (newDate?.getTime() ?? null) !== (reminder.dueDate?.getTime() ?? null) || dueMileage !== reminder.dueMileage;
+    const updated = await prisma.reminder.update({
+      where: { id: reminder.id },
+      data: {
+        type,
+        title,
+        notes: notes || null,
+        dueDate: newDate,
+        dueMileage,
+        emailAlert: emailAlert !== undefined ? !!emailAlert : reminder.emailAlert,
+        // nový termín = nové upozornění e-mailem
+        notifiedAt: dueChanged ? null : undefined,
+      },
+    });
+    res.json(updated);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Něco se pokazilo na serveru.' });

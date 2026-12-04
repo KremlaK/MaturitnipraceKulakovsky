@@ -54,6 +54,11 @@ export async function deleteCar(id: string): Promise<void> {
   await api.delete(`/cars/${id}`);
 }
 
+/** Sdílený uživatel si auto odebere ze své garáže (majiteli zůstane). */
+export async function leaveSharedCar(carId: string): Promise<void> {
+  await api.delete(`/cars/${carId}/shares/mine`);
+}
+
 export async function getCar(id: string): Promise<Car> {
   const res = await api.get(`/cars/${id}`);
   return res.data;

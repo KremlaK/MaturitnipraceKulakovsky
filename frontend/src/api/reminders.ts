@@ -57,6 +57,10 @@ export async function toggleReminderComplete(id: string): Promise<Reminder> {
   return res.data;
 }
 
+export async function updateReminder(id: string, data: ReminderInput): Promise<Reminder> {
+  return (await api.put(`/reminders/${id}`, data)).data;
+}
+
 export async function deleteReminder(id: string): Promise<void> {
   await api.delete(`/reminders/${id}`);
 }

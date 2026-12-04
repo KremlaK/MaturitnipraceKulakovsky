@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { createFuelRecord, getFuelRecords, type FuelRecordInput } from '../api/fuel';
+import { createFuelRecord, getFuelRecords, updateFuelRecord, type FuelRecord, type FuelRecordInput } from '../api/fuel';
 import { getCar } from '../api/cars';
 import { addStation, getStations, type RecentPlace, type Station } from '../api/stations';
-import { shortPlaceName } from '../lib/ui';
+import { shortPlaceName, toDateInput } from '../lib/ui';
 import Icon from './Icon';
 import { Link } from 'react-router-dom';
 import LocationPicker from './LocationPicker';
@@ -12,6 +12,8 @@ const FUEL_TYPES = ['Natural 95', 'Natural 98', 'Nafta', 'LPG', 'CNG', 'Elektři
 
 interface Props {
   carId: string;
+  /** existující tankování = formulář ho upraví (bez předvyplňování z minula) */
+  record?: FuelRecord;
   onClose: () => void;
   onCreated: () => void;
 }
@@ -31,11 +33,23 @@ const DECIMAL_PATTERN = '[0-9]+([.,][0-9]{1,3})?';
 
 const inputClass = 'w-full h-12 px-3 rounded bg-asphalt-light text-ink border border-panel-border focus:outline-none focus:border-accent font-mono-gauge text-lg';
 
-function AddFuelModal({ carId, onClose, onCreated }: Props) {
+function AddFuelModal({ carId, record, onClose, onCreated }: Props) {
   // Co víme z minula: poslední stav tachometru a poslední tankování
   const [previous, setPrevious] = useState<{ mileage: number | null; pricePerLiter: number | null } | null>(null);
-  const touched = useRef({ mileage: false, fuelType: false });
-  const [form, setForm] = useState<FuelRecordInput>({
+  // u úpravy se nic z minula nepředvyplňuje – hodnoty bereme ze záznamu
+  const touched = useRef({ mileage: !!record, fuelType: !!record });
+  const editing = useRef(!!record);
+  const [form, setForm] = useState<FuelRecordInput>(() => record ? {
+    date: toDateInput(record.date),
+    liters: record.liters,
+    pricePerLiter: record.pricePerLiter,
+    mileage: record.mileage,
+    fuelType: record.fuelType,
+    fullTank: record.fullTank,
+    latitude: record.latitude,
+    longitude: record.longitude,
+    placeName: record.placeName ?? undefined,
+  } : {
     date: today(),
     liters: 0,
     pricePerLiter: 0,
@@ -49,8 +63,8 @@ function AddFuelModal({ carId, onClose, onCreated }: Props) {
   const [recentPlaces, setRecentPlaces] = useState<RecentPlace[]>([]);
   const [pickerKey, setPickerKey] = useState(0);
   const [saveFavorite, setSaveFavorite] = useState(false);
-  const [litersText, setLitersText] = useState('');
-  const [priceText, setPriceText] = useState('');
+  const [litersText, setLitersText] = useState(record ? String(record.liters).replace('.', ',') : '');
+  const [priceText, setPriceText] = useState(record ? String(record.pricePerLiter).replace('.', ',') : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -65,7 +79,8 @@ function AddFuelModal({ carId, onClose, onCreated }: Props) {
       .catch(() => undefined);
     Promise.all([getCar(carId), getFuelRecords(carId)])
       .then(([car, records]) => {
-        if (!active) return;
+        // u úpravy starého záznamu by porovnání s posledním stavem nedávalo smysl
+        if (!active || editing.current) return;
         const last = [...records].sort((a, b) => +new Date(b.date) - +new Date(a.date))[0];
         const mileage = Math.max(car.mileage ?? 0, last?.mileage ?? 0) || null;
         setPrevious({ mileage, pricePerLiter: last?.pricePerLiter ?? null });
@@ -106,7 +121,8 @@ function AddFuelModal({ carId, onClose, onCreated }: Props) {
     setLoading(true);
 
     try {
-      await createFuelRecord(carId, form);
+      if (record) await updateFuelRecord(record.id, form);
+      else await createFuelRecord(carId, form);
       if (saveFavorite && form.placeName && !placeIsFavorite) {
         // pumpa do oblíbených – když se nepovede (třeba už tam je), tankování je i tak uložené
         await addStation({ name: shortPlaceName(form.placeName), latitude: form.latitude, longitude: form.longitude }).catch(() => undefined);
@@ -123,7 +139,7 @@ function AddFuelModal({ carId, onClose, onCreated }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Tankování</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">{record ? 'Upravit tankování' : 'Tankování'}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
@@ -296,7 +312,7 @@ function AddFuelModal({ carId, onClose, onCreated }: Props) {
               disabled={loading}
               className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
-              {loading ? 'Ukládám...' : 'Přidat'}
+              {loading ? 'Ukládám...' : record ? 'Uložit' : 'Přidat'}
             </button>
           </div>
         </form>

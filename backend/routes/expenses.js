@@ -1,7 +1,7 @@
 const express = require('express');
 const prisma = require('../prisma/client');
 const authMiddleware = require('../middleware/auth');
-const { getAccessibleCar } = require('../utils/carAccess');
+const { getAccessibleCar, canAccess } = require('../utils/carAccess');
 
 const router = express.Router();
 
@@ -81,6 +81,36 @@ router.delete('/expenses/:id', async (req, res) => {
     await prisma.expense.delete({ where: { id: req.params.id } });
 
     res.json({ message: 'Výdaj byl smazán.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
+  }
+});
+
+const EXPENSE_CATEGORIES = ['PNEUMATIKY', 'POJISTENI', 'STK', 'PARKOVANI', 'DALNICNI_ZNAMKA', 'TUNING', 'MYCKA', 'OSTATNI'];
+
+// PUT /api/cars/expenses/:id – úprava výdaje (majitel i sdílený uživatel)
+router.put('/expenses/:id', async (req, res) => {
+  try {
+    const expense = await prisma.expense.findUnique({
+      where: { id: req.params.id },
+      include: { car: { include: { shares: true } } },
+    });
+    if (!expense || !canAccess(expense.car, req.userId)) {
+      return res.status(404).json({ error: 'Výdaj nenalezen.' });
+    }
+
+    const { category, description, date } = req.body;
+    const price = Number(req.body.price);
+    if (!EXPENSE_CATEGORIES.includes(category) || !(price > 0) || !date) {
+      return res.status(400).json({ error: 'Vyplň správně kategorii, cenu a datum.' });
+    }
+
+    const updated = await prisma.expense.update({
+      where: { id: expense.id },
+      data: { category, price, date: new Date(date), description: description || null },
+    });
+    res.json(updated);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Něco se pokazilo na serveru.' });

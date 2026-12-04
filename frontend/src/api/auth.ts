@@ -29,6 +29,10 @@ export async function updateProfile(name: string): Promise<User> {
   return (await api.put('/auth/profile', { name })).data;
 }
 
+export async function deleteAccount(password: string): Promise<void> {
+  await api.delete('/auth/account', { data: { password } });
+}
+
 export async function changePassword(currentPassword: string, newPassword: string): Promise<{ message: string; token: string }> {
   return (await api.put('/auth/change-password', { currentPassword, newPassword })).data;
 }

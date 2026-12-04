@@ -37,6 +37,10 @@ export async function createServiceRecord(carId: string, data: ServiceRecordInpu
   return res.data;
 }
 
+export async function updateServiceRecord(id: string, data: ServiceRecordInput): Promise<ServiceRecord> {
+  return (await api.put(`/cars/service/${id}`, data)).data;
+}
+
 export async function deleteServiceRecord(id: string): Promise<void> {
   await api.delete(`/cars/service/${id}`);
 }

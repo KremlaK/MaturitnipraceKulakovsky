@@ -1,15 +1,25 @@
 import { useState, type FormEvent } from 'react';
-import { createReminder, REMINDER_TYPE_LABELS, type ReminderInput, type ReminderType } from '../api/reminders';
+import { createReminder, REMINDER_TYPE_LABELS, type ReminderInput, type ReminderType, updateReminder, type Reminder } from '../api/reminders';
 import { getErrorMessage } from '../api/axios';
+import { toDateInput } from '../lib/ui';
 
 interface Props {
   carId: string;
+  /** existující připomínka = formulář ji upraví */
+  record?: Reminder;
   onClose: () => void;
   onCreated: () => void;
 }
 
-function AddReminderModal({ carId, onClose, onCreated }: Props) {
-  const [form, setForm] = useState<ReminderInput>({
+function AddReminderModal({ carId, record, onClose, onCreated }: Props) {
+  const [form, setForm] = useState<ReminderInput>(() => record ? {
+    type: record.type,
+    title: record.title,
+    notes: record.notes ?? undefined,
+    dueDate: record.dueDate ? toDateInput(record.dueDate) : undefined,
+    dueMileage: record.dueMileage ?? undefined,
+    emailAlert: record.emailAlert,
+  } : {
     type: 'STK',
     title: '',
     emailAlert: true,
@@ -32,7 +42,8 @@ function AddReminderModal({ carId, onClose, onCreated }: Props) {
 
     setLoading(true);
     try {
-      await createReminder(carId, form);
+      if (record) await updateReminder(record.id, form);
+      else await createReminder(carId, form);
       onCreated();
       onClose();
     } catch (err) {
@@ -45,7 +56,7 @@ function AddReminderModal({ carId, onClose, onCreated }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Nová kontrolka</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">{record ? 'Upravit připomínku' : 'Nová připomínka'}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -135,7 +146,7 @@ function AddReminderModal({ carId, onClose, onCreated }: Props) {
               disabled={loading}
               className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
-              {loading ? 'Ukládám...' : 'Přidat'}
+              {loading ? 'Ukládám...' : record ? 'Uložit' : 'Přidat'}
             </button>
           </div>
         </form>

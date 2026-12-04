@@ -92,7 +92,15 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
 });
 
-app.listen(config.port, () => {
+// Express 5 při chybě (např. obsazený port) nespadne, ale předá ji do callbacku – musíme ji ošetřit,
+// jinak by server vypsal „běží“, i když port nezískal
+app.listen(config.port, (error) => {
+  if (error) {
+    console.error(error.code === 'EADDRINUSE'
+      ? `Port ${config.port} je obsazený – neběží už backend v jiném terminálu?`
+      : `Server se nepodařilo spustit: ${error.message}`);
+    process.exit(1);
+  }
   console.log(`Server běží na portu ${config.port}${config.isProd ? ' (produkce)' : ''}`);
 });
 

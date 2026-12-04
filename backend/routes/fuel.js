@@ -2,7 +2,7 @@ const { fuelConsumption } = require('../utils/fuelConsumption');
 const express = require('express');
 const prisma = require('../prisma/client');
 const authMiddleware = require('../middleware/auth');
-const { getAccessibleCar } = require('../utils/carAccess');
+const { getAccessibleCar, canAccess } = require('../utils/carAccess');
 
 const router = express.Router();
 
@@ -142,6 +142,51 @@ router.get('/:carId/fuel-stats', async (req, res) => {
       totalLiters,
       totalKm,
     });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
+  }
+});
+
+// PUT /api/cars/fuel/:id – úprava tankování (majitel i sdílený uživatel)
+router.put('/fuel/:id', async (req, res) => {
+  try {
+    const record = await prisma.fuelRecord.findUnique({
+      where: { id: req.params.id },
+      include: { car: { include: { shares: true } } },
+    });
+    if (!record || !canAccess(record.car, req.userId)) {
+      return res.status(404).json({ error: 'Záznam nenalezen.' });
+    }
+
+    const { date, fuelType, fullTank, latitude, longitude, placeName } = req.body;
+    const liters = Number(req.body.liters);
+    const pricePerLiter = Number(req.body.pricePerLiter);
+    const mileage = Number(req.body.mileage);
+    if (!date || !fuelType || !(liters > 0) || !(pricePerLiter > 0) || !Number.isInteger(mileage) || mileage < 0) {
+      return res.status(400).json({ error: 'Vyplň správně datum, palivo, litry, cenu a stav tachometru.' });
+    }
+
+    const updated = await prisma.fuelRecord.update({
+      where: { id: record.id },
+      data: {
+        date: new Date(date),
+        liters,
+        pricePerLiter,
+        totalPrice: Math.round(liters * pricePerLiter * 100) / 100,
+        mileage,
+        fuelType,
+        fullTank: fullTank !== undefined ? !!fullTank : record.fullTank,
+        latitude: latitude ?? null,
+        longitude: longitude ?? null,
+        placeName: placeName || null,
+      },
+    });
+
+    if (record.car.mileage === null || mileage > record.car.mileage) {
+      await prisma.car.update({ where: { id: record.car.id }, data: { mileage } });
+    }
+    res.json(updated);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Něco se pokazilo na serveru.' });

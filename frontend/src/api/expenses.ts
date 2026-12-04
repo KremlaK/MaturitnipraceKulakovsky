@@ -40,6 +40,10 @@ export async function createExpense(carId: string, data: ExpenseInput): Promise<
   return res.data;
 }
 
+export async function updateExpense(id: string, data: ExpenseInput): Promise<Expense> {
+  return (await api.put(`/cars/expenses/${id}`, data)).data;
+}
+
 export async function deleteExpense(id: string): Promise<void> {
   await api.delete(`/cars/expenses/${id}`);
 }

@@ -46,6 +46,10 @@ export async function createFuelRecord(carId: string, data: FuelRecordInput): Pr
   return res.data;
 }
 
+export async function updateFuelRecord(id: string, data: FuelRecordInput): Promise<FuelRecord> {
+  return (await api.put(`/cars/fuel/${id}`, data)).data;
+}
+
 export async function deleteFuelRecord(id: string): Promise<void> {
   await api.delete(`/cars/fuel/${id}`);
 }

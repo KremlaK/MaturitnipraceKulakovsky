@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { getCar, type Car } from '../api/cars';
+import { deleteCar, getCar, leaveSharedCar, type Car } from '../api/cars';
+import { getErrorMessage } from '../api/axios';
 import { getServiceRecords, type ServiceRecord } from '../api/service';
 import { getFuelRecords, getFuelStats, type FuelRecord, type FuelStats } from '../api/fuel';
 import { getExpenses, type Expense } from '../api/expenses';
@@ -37,6 +38,7 @@ type Modal = 'fuel' | 'service' | 'expense' | 'reminder' | 'edit' | null;
 
 export default function CarOverviewPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState<CarData | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [modal, setModal] = useState<Modal>(null);
@@ -56,6 +58,20 @@ export default function CarOverviewPage() {
   }, [id, load]);
 
   const refresh = () => id && load(id);
+
+  async function removeCar(car: Car, owner: boolean) {
+    const question = owner
+      ? `Opravdu smazat ${car.make} ${car.model}?\n\nSmažou se i všechna tankování, servisy, výdaje, připomínky a fotky tohoto auta. Tohle nejde vrátit.`
+      : `Odebrat ${car.make} ${car.model} z tvé garáže?\n\nAuto i jeho záznamy zůstanou majiteli, jen ho přestaneš vidět.`;
+    if (!confirm(question)) return;
+    try {
+      if (owner) await deleteCar(car.id);
+      else await leaveSharedCar(car.id);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      alert(getErrorMessage(err, owner ? 'Auto se nepodařilo smazat.' : 'Auto se nepodařilo odebrat.'));
+    }
+  }
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -101,6 +117,9 @@ export default function CarOverviewPage() {
         <button onClick={() => setModal('reminder')} className={secondaryButton}>Přidat připomínku</button>
         {isOwner && <button onClick={() => setModal('edit')} className={secondaryButton}>Upravit auto</button>}
         <Link to={`/cars/${car.id}/kniha`} className={`${secondaryButton} no-underline`}>Všechny záznamy</Link>
+        <button onClick={() => removeCar(car, isOwner)} className="px-4 py-2 bg-white text-warning-red border border-warning-red hover:bg-[#fbeaea] sm:ml-auto">
+          {isOwner ? 'Smazat auto' : 'Odebrat z mé garáže'}
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { createServiceRecord, type ServiceRecordInput } from '../api/service';
+import { createServiceRecord, updateServiceRecord, type ServiceRecord, type ServiceRecordInput } from '../api/service';
 import FileUpload from './FileUpload';
 import LocationPicker from './LocationPicker';
 import { getErrorMessage } from '../api/axios';
+import { toDateInput } from '../lib/ui';
 
 const SERVICE_TYPES = [
   'Výměna oleje', 'STK', 'Emise', 'Pneumatiky', 'Brzdy', 'Filtry',
@@ -11,14 +12,27 @@ const SERVICE_TYPES = [
 
 interface Props {
   carId: string;
+  /** existující záznam = formulář ho upraví místo vytvoření nového */
+  record?: ServiceRecord;
   onClose: () => void;
   onCreated: () => void;
 }
 
-function AddServiceModal({ carId, onClose, onCreated }: Props) {
-  const [form, setForm] = useState<ServiceRecordInput>({
+function AddServiceModal({ carId, record, onClose, onCreated }: Props) {
+  const [form, setForm] = useState<ServiceRecordInput>(() => record ? {
+    type: record.type,
+    date: toDateInput(record.date),
+    description: record.description ?? undefined,
+    price: record.price ?? undefined,
+    mileage: record.mileage ?? undefined,
+    invoiceUrl: record.invoiceUrl ?? undefined,
+    photoUrl: record.photoUrl ?? undefined,
+    latitude: record.latitude,
+    longitude: record.longitude,
+    placeName: record.placeName ?? undefined,
+  } : {
     type: '',
-    date: new Date().toISOString().split('T')[0],
+    date: toDateInput(),
     latitude: null,
     longitude: null,
   });
@@ -35,7 +49,8 @@ function AddServiceModal({ carId, onClose, onCreated }: Props) {
     setLoading(true);
 
     try {
-      await createServiceRecord(carId, form);
+      if (record) await updateServiceRecord(record.id, form);
+      else await createServiceRecord(carId, form);
       onCreated();
       onClose();
     } catch (err) {
@@ -48,7 +63,7 @@ function AddServiceModal({ carId, onClose, onCreated }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Servisní záznam</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">{record ? 'Upravit servisní záznam' : 'Servisní záznam'}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -149,7 +164,7 @@ function AddServiceModal({ carId, onClose, onCreated }: Props) {
               disabled={loading}
               className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
-              {loading ? 'Ukládám...' : 'Přidat'}
+              {loading ? 'Ukládám...' : record ? 'Uložit' : 'Přidat'}
             </button>
           </div>
         </form>

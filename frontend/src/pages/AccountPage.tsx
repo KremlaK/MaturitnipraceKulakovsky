@@ -5,9 +5,52 @@ import Icon from '../components/Icon';
 import StationManager from '../components/StationManager';
 import { PasswordField, StrengthMeter } from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
-import { changePassword, resendVerification, updateProfile } from '../api/auth';
+import { changePassword, deleteAccount, resendVerification, updateProfile } from '../api/auth';
 import { getErrorMessage } from '../api/axios';
 import { fieldClass, labelClass } from '../lib/ui';
+
+// Smazání účtu: potvrzení heslem a zaškrtnutím – nevratná akce
+function DeleteAccount({ onDeleted }: { onDeleted: () => void }) {
+  const [password, setPassword] = useState('');
+  const [sure, setSure] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await deleteAccount(password);
+      onDeleted();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Účet se nepodařilo smazat.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <p className="text-sm">
+        Smaže se tvůj účet, <b>všechna tvoje auta</b> se všemi tankováními, servisy, výdaji, připomínkami a fotkami,
+        oblíbené pumpy a recenze. Auta, která ti někdo nasdílel, zůstanou jejich majitelům. <b>Tohle nejde vrátit.</b>
+      </p>
+      <div>
+        <label htmlFor="del-password" className={labelClass}>Pro potvrzení zadej heslo</label>
+        <input id="del-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} className={fieldClass} />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+        Rozumím, že se účet i data smažou natrvalo.
+      </label>
+      {error && <p role="alert" className="text-sm text-warning-red">{error}</p>}
+      <button disabled={!sure || !password || busy} className="px-4 py-2 bg-warning-red text-white font-bold disabled:opacity-50">
+        {busy ? 'Mažu…' : 'Smazat účet'}
+      </button>
+    </form>
+  );
+}
 
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
@@ -132,6 +175,10 @@ export default function AccountPage() {
           <div className="space-y-5">
             <Section title="Oblíbené pumpy" aside={<span className="text-xs text-ink-muted">rychlý výběr při tankování</span>}>
               <StationManager />
+            </Section>
+
+            <Section title="Smazat účet">
+              <DeleteAccount onDeleted={logout} />
             </Section>
 
             <Section title="Ostatní">

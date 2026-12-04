@@ -18,6 +18,7 @@ const FAQ: { group: string; items: Faq[] }[] = [
     group: 'Garáž a auta',
     items: [
       { q: 'Jak přidám auto?', a: <>V garáži klikni na <b>Přidat auto</b> nebo na volné stání. Stačí značka a model, ostatní (VIN, SPZ, rok, nájezd) můžeš doplnit později. Z VIN umíme načíst značku, model a rok.</> },
+      { q: 'Jak smažu auto nebo opravím záznam?', a: <>Auto smažeš tlačítkem <b>Smazat auto</b> na jeho přehledu (smažou se i jeho záznamy). Špatně zapsané tankování, servis, výdaj nebo připomínku opravíš v <b>Všechny záznamy</b> tlačítkem <b>Upravit</b>. Auto, které ti někdo nasdílel, si odebereš tlačítkem <b>Odebrat z mé garáže</b>.</>, keywords: 'smazat upravit opravit chyba' },
       { q: 'Co znamenají patra garáže?', a: <>V jednom patře jsou 4 stání. Když máš aut víc, přibude další patro – přepínáš ho šipkami vedle garáže (jako ve výtahu).</>, keywords: 'patro výtah šipky' },
       { q: 'Co znamená kontrolka nad stáním?', a: <>Zelená = nic nehoří. Oranžová = blíží se termín: připomínka podle data do 30 dní nebo podle kilometrů do 2 000 km. Na kontrolku najeď myší a uvidíš které.</>, keywords: 'světlo barva oranžová zelená' },
       { q: 'Jakou fotku auta nahrát?', a: <>Celé auto přesně <b>zepředu</b> nebo přesně <b>z boku</b>, ideálně ve výšce světel a za světla. Při nahrávání zvolíš, odkud je vyfocená – podle toho ji v garáži správně ořízneme. Bez fotky ukážeme obrys podle typu karoserie.</>, keywords: 'fotka obrázek zepředu bok' },
@@ -52,7 +53,7 @@ const FAQ: { group: string; items: Faq[] }[] = [
       { q: 'Zapomněl jsem heslo.', a: <>Na přihlašovací stránce klikni na <b>Zapomenuté heslo?</b>. Odkaz platí hodinu a jde použít jen jednou.</> },
       { q: 'Co se stane po změně hesla?', a: <>Odhlásíme tě na všech ostatních zařízeních. Na tom, kde heslo měníš, zůstaneš přihlášený.</>, keywords: 'odhlásit zařízení' },
       { q: 'Kde jsou moje data?', a: <>Záznamy jsou v databázi aplikace, fotky a faktury v úložišti Cloudinary. Hesla ukládáme jen jako bezpečný otisk (bcrypt), takže je nikdo nepřečte. V recenzích se ukazuje jen tvoje křestní jméno.</>, keywords: 'soukromí gdpr data' },
-      { q: 'Jak smažu účet?', a: <>Zatím přes hlášení níže – napiš, že chceš účet smazat, a smažeme ho i se všemi auty a záznamy.</>, keywords: 'smazat zrušit' },
+      { q: 'Jak smažu účet?', a: <>V <Link to="/account" className="underline underline-offset-2">Můj účet</Link> dole v části <b>Smazat účet</b>. Zadáš heslo a smaže se účet i všechna tvoje auta a záznamy. Nejde to vrátit.</>, keywords: 'smazat zrušit' },
     ],
   },
 ];

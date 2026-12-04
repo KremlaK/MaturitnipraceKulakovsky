@@ -261,4 +261,21 @@ router.post('/reset-password', accountLimiter, async (req, res) => {
   }
 });
 
+// DELETE /api/auth/account – smazání účtu (potvrzení heslem). Smaže i vlastní auta se všemi
+// záznamy, sdílení, oblíbené pumpy a recenzi; nahlášené chyby zůstanou bez vazby na uživatele.
+router.delete('/account', authMiddleware, accountLimiter, async (req, res) => {
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user || !password || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ error: 'Heslo není správné.' });
+    }
+    await prisma.user.delete({ where: { id: user.id } });
+    res.json({ message: 'Účet byl smazán.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
+  }
+});
+
 module.exports = router;

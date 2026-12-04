@@ -1,18 +1,26 @@
 import { useState, type FormEvent } from 'react';
-import { createExpense, EXPENSE_CATEGORY_LABELS, type ExpenseInput, type ExpenseCategory } from '../api/expenses';
+import { createExpense, EXPENSE_CATEGORY_LABELS, type ExpenseInput, type ExpenseCategory, updateExpense, type Expense } from '../api/expenses';
 import { getErrorMessage } from '../api/axios';
+import { toDateInput } from '../lib/ui';
 
 interface Props {
   carId: string;
+  /** existující výdaj = formulář ho upraví */
+  record?: Expense;
   onClose: () => void;
   onCreated: () => void;
 }
 
-function AddExpenseModal({ carId, onClose, onCreated }: Props) {
-  const [form, setForm] = useState<ExpenseInput>({
+function AddExpenseModal({ carId, record, onClose, onCreated }: Props) {
+  const [form, setForm] = useState<ExpenseInput>(() => record ? {
+    category: record.category,
+    price: record.price,
+    date: toDateInput(record.date),
+    description: record.description ?? undefined,
+  } : {
     category: 'POJISTENI',
     price: 0,
-    date: new Date().toISOString().split('T')[0],
+    date: toDateInput(),
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +31,8 @@ function AddExpenseModal({ carId, onClose, onCreated }: Props) {
     setLoading(true);
 
     try {
-      await createExpense(carId, form);
+      if (record) await updateExpense(record.id, form);
+      else await createExpense(carId, form);
       onCreated();
       onClose();
     } catch (err) {
@@ -36,7 +45,7 @@ function AddExpenseModal({ carId, onClose, onCreated }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Nový výdaj</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">{record ? 'Upravit výdaj' : 'Nový výdaj'}</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -106,7 +115,7 @@ function AddExpenseModal({ carId, onClose, onCreated }: Props) {
               disabled={loading}
               className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
-              {loading ? 'Ukládám...' : 'Přidat'}
+              {loading ? 'Ukládám...' : record ? 'Uložit' : 'Přidat'}
             </button>
           </div>
         </form>

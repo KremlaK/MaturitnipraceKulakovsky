@@ -23,3 +23,9 @@ export function passwordStrength(pw: string) {
 export function shortPlaceName(name: string) {
   return name.split(',').map((p) => p.trim()).filter(Boolean).slice(0, 3).join(', ');
 }
+
+/** Datum ve tvaru YYYY-MM-DD v místním čase (pro <input type="date">). Bez argumentu = dnes. */
+export function toDateInput(value?: string | Date) {
+  const d = value ? new Date(value) : new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

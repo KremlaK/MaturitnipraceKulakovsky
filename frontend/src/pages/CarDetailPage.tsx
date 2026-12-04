@@ -60,6 +60,14 @@ function CarDetailPage() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  // záznam, který se právě upravuje (otevře stejný formulář jako přidání, jen předvyplněný)
+  const [editing, setEditing] = useState<
+    | { kind: 'service'; record: ServiceRecord }
+    | { kind: 'fuel'; record: FuelRecord }
+    | { kind: 'expense'; record: Expense }
+    | { kind: 'reminder'; record: Reminder }
+    | null
+  >(null);
 
   // Stav se nastavuje až v callbacku po načtení, ne synchronně v efektu
   const loadData = useCallback(() => {
@@ -319,6 +327,12 @@ function CarDetailPage() {
                         <p className="text-ink font-mono-gauge font-semibold">{record.price.toLocaleString('cs-CZ')} Kč</p>
                       )}
                       <button
+                        onClick={() => setEditing({ kind: 'service', record: record })}
+                        className="text-accent hover:underline text-xs mr-3"
+                      >
+                        Upravit
+                      </button>
+                      <button
                         onClick={() => handleDeleteRecord(record.id)}
                         className="text-ink-muted hover:text-warning-red text-xs mt-1"
                       >
@@ -364,6 +378,12 @@ function CarDetailPage() {
                     <div className="text-right">
                       <p className="text-ink font-mono-gauge font-semibold">{record.totalPrice.toLocaleString('cs-CZ')} Kč</p>
                       <button
+                        onClick={() => setEditing({ kind: 'fuel', record: record })}
+                        className="text-accent hover:underline text-xs mr-3"
+                      >
+                        Upravit
+                      </button>
+                      <button
                         onClick={() => handleDeleteFuel(record.id)}
                         className="text-ink-muted hover:text-warning-red text-xs mt-1"
                       >
@@ -406,6 +426,12 @@ function CarDetailPage() {
                     </div>
                     <div className="text-right">
                       <p className="text-ink font-mono-gauge font-semibold">{expense.price.toLocaleString('cs-CZ')} Kč</p>
+                      <button
+                        onClick={() => setEditing({ kind: 'expense', record: expense })}
+                        className="text-accent hover:underline text-xs mr-3"
+                      >
+                        Upravit
+                      </button>
                       <button
                         onClick={() => handleDeleteExpense(expense.id)}
                         className="text-ink-muted hover:text-warning-red text-xs mt-1"
@@ -475,6 +501,12 @@ function CarDetailPage() {
                         </div>
                       </div>
                       <button
+                        onClick={() => setEditing({ kind: 'reminder', record: reminder })}
+                        className="text-accent hover:underline text-xs mr-3"
+                      >
+                        Upravit
+                      </button>
+                      <button
                         onClick={() => handleDeleteReminder(reminder.id)}
                         className="text-ink-muted hover:text-warning-red text-xs"
                       >
@@ -518,6 +550,18 @@ function CarDetailPage() {
       )}
       {showPhotoModal && id && (
         <AddPhotoModal carId={id} onClose={() => setShowPhotoModal(false)} onCreated={loadData} />
+      )}
+      {editing?.kind === 'service' && id && (
+        <AddServiceModal carId={id} record={editing.record} onClose={() => setEditing(null)} onCreated={loadData} />
+      )}
+      {editing?.kind === 'fuel' && id && (
+        <AddFuelModal carId={id} record={editing.record} onClose={() => setEditing(null)} onCreated={loadData} />
+      )}
+      {editing?.kind === 'expense' && id && (
+        <AddExpenseModal carId={id} record={editing.record} onClose={() => setEditing(null)} onCreated={loadData} />
+      )}
+      {editing?.kind === 'reminder' && id && (
+        <AddReminderModal carId={id} record={editing.record} onClose={() => setEditing(null)} onCreated={loadData} />
       )}
       {showEditModal && car && (
         <EditCarModal car={car} onClose={() => setShowEditModal(false)} onUpdated={loadData} />

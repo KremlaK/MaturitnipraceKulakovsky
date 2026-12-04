@@ -92,4 +92,18 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// DELETE /api/cars/:carId/shares/mine – sdílený uživatel si auto odebere ze své garáže
+router.delete('/:carId/shares/mine', async (req, res) => {
+  try {
+    const result = await prisma.carShare.deleteMany({ where: { carId: req.params.carId, userId: req.userId } });
+    if (result.count === 0) {
+      return res.status(404).json({ error: 'Toto auto s tebou nikdo nesdílí.' });
+    }
+    res.json({ message: 'Auto bylo odebráno z tvé garáže.' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Něco se pokazilo na serveru.' });
+  }
+});
+
 module.exports = router;
