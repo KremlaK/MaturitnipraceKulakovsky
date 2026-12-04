@@ -18,7 +18,10 @@ if (isProd) {
   if (!process.env.FRONTEND_URL || !process.env.FRONTEND_URL.startsWith('https://')) {
     errors.push('V produkci musí být FRONTEND_URL nastavená a začínat https://.');
   }
-  if (!process.env.RESEND_API_KEY) warnings.push('Chybí RESEND_API_KEY – e-maily (ověření, obnova hesla, připomínky) nebudou chodit.');
+  if (!process.env.SMTP_HOST && !process.env.RESEND_API_KEY) warnings.push('Není nastavené odesílání e-mailů (SMTP_HOST nebo RESEND_API_KEY) – ověření, obnova hesla ani připomínky nebudou chodit.');
+}
+if (process.env.SMTP_HOST && (!process.env.SMTP_USER || !process.env.SMTP_PASS)) {
+  errors.push('Pro SMTP je potřeba vyplnit SMTP_USER a SMTP_PASS.');
 }
 if (!process.env.CLOUDINARY_API_SECRET) warnings.push('Chybí Cloudinary – nahrávání fotek a faktur nebude fungovat.');
 

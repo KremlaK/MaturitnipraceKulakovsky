@@ -1,19 +1,46 @@
 const { Resend } = require('resend');
+const nodemailer = require('nodemailer');
+
+// Odesílání e-mailů – vybere se podle toho, co je v .env:
+//  1) SMTP (např. vlastní schránka u OVH: SMTP_HOST=ssl0.ovh.net) – posílá komukoli bez další služby
+//  2) Resend (RESEND_API_KEY)
+//  3) nic: při vývoji se e-mail jen vypíše do konzole, v produkci je to chyba
+let smtpTransport = null;
+
+function getSmtpTransport() {
+  if (!smtpTransport) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    smtpTransport = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465, // 465 = šifrované spojení hned, 587 = STARTTLS
+      requireTLS: port !== 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      connectionTimeout: 15000,
+      greetingTimeout: 15000,
+      socketTimeout: 30000,
+    });
+  }
+  return smtpTransport;
+}
 
 async function sendEmail(message) {
-  // Bez Resend klíče se při vývoji e-mail jen vypíše do konzole (odkazy jdou zkopírovat).
-  // V produkci je klíč povinný – chybějící klíč je chyba.
-  if (!process.env.RESEND_API_KEY) {
-    if (process.env.NODE_ENV === 'production') throw new Error('RESEND_API_KEY není nastavený.');
-    console.log(`\n[e-mail – vývojový režim] Komu: ${message.to}\nPředmět: ${message.subject}\n${message.text || message.html}\n`);
+  const from = process.env.EMAIL_FROM || process.env.SMTP_USER || 'onboarding@resend.dev';
+
+  if (process.env.SMTP_HOST) {
+    await getSmtpTransport().sendMail({ ...message, from });
     return;
   }
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  const { error } = await resend.emails.send({
-    ...message,
-    from: process.env.EMAIL_FROM || 'onboarding@resend.dev',
-  });
-  if (error) throw new Error(error.message || 'Odesílání e-mailu selhalo.');
+
+  if (process.env.RESEND_API_KEY) {
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({ ...message, from });
+    if (error) throw new Error(error.message || 'Odesílání e-mailu selhalo.');
+    return;
+  }
+
+  if (process.env.NODE_ENV === 'production') throw new Error('Není nastavené odesílání e-mailů (SMTP_HOST nebo RESEND_API_KEY).');
+  console.log(`\n[e-mail – vývojový režim] Komu: ${message.to}\nPředmět: ${message.subject}\n${message.text || message.html}\n`);
 }
 
 function frontendLink(path, token) {

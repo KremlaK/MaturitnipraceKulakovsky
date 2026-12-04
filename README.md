@@ -24,7 +24,7 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
-Bez `RESEND_API_KEY` se při vývoji e-maily (ověření, obnova hesla) jen vypíšou do konzole backendu – odkaz z nich jde rovnou otevřít.
+E-maily se posílají přes SMTP vlastní schránky (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` – např. u OVH `ssl0.ovh.net`, port 465), nebo přes Resend (`RESEND_API_KEY`). Když není nastavené ani jedno, při vývoji se e-maily (ověření, obnova hesla) jen vypíšou do konzole backendu – odkaz z nich jde rovnou otevřít.
 
 Testy backendu: `cd backend && npm test`. Kontrola frontendu: `cd frontend && npm run lint && npm run build`.
 

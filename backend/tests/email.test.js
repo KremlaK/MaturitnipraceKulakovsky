@@ -10,6 +10,9 @@ test('email errors reject; configured URLs and escaped reminder content are used
       if (value === undefined) delete process.env[name]; else process.env[name] = value;
     }
   });
+  const smtpHost = process.env.SMTP_HOST;
+  t.after(() => { if (smtpHost === undefined) delete process.env.SMTP_HOST; else process.env.SMTP_HOST = smtpHost; });
+  delete process.env.SMTP_HOST; // tenhle test ověřuje cestu přes Resend
   process.env.RESEND_API_KEY = 're_test';
   process.env.FRONTEND_URL = 'https://autoapp.example';
   process.env.EMAIL_FROM = 'AutoApp <mail@autoapp.example>';
