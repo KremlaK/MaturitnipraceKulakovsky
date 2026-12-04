@@ -52,7 +52,7 @@ function ShareCarModal({ carId, onClose }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 uppercase tracking-wider">Sdílet auto</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Sdílet auto</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3 mb-6">
           <div>
@@ -92,14 +92,14 @@ function ShareCarModal({ carId, onClose }: Props) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm uppercase tracking-wider disabled:opacity-50"
+            className="w-full bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
           >
             {loading ? 'Sdílím...' : '+ Sdílet'}
           </button>
         </form>
 
         <div className="border-t border-panel-border pt-4">
-          <h3 className="text-ink-muted text-xs uppercase tracking-wider mb-3 font-mono-gauge">Kdo má přístup</h3>
+          <h3 className="text-ink-muted text-xs mb-3 font-mono-gauge">Kdo má přístup</h3>
 
           {loadingList ? (
             <p className="text-ink-muted text-sm font-mono-gauge">Načítám...</p>
@@ -129,7 +129,7 @@ function ShareCarModal({ carId, onClose }: Props) {
 
         <button
           onClick={onClose}
-          className="w-full mt-4 border border-panel-border text-ink-muted hover:text-ink hover:border-accent py-2 rounded font-mono-gauge text-sm uppercase tracking-wider"
+          className="w-full mt-4 border border-panel-border text-ink-muted hover:text-ink hover:border-accent py-2 rounded font-mono-gauge text-sm "
         >
           Zavřít
         </button>

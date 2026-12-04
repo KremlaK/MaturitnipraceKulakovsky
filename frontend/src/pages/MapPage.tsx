@@ -34,9 +34,9 @@ function MapPage() {
 
   return (
     <AppShell>
-      <div className="px-4 md:px-7 py-5 md:py-7">
+      <div className="">
         <div className="flex justify-between items-center gap-3 flex-wrap mb-4">
-          <h1 className="font-display font-bold text-2xl md:text-[30px] uppercase tracking-wide">Mapa míst</h1>
+          <h1 className="font-display font-bold text-2xl md:text-[30px] ">Mapa míst</h1>
           <div className="flex gap-2" role="group" aria-label="Filtr">
             <button
               onClick={() => setFilter('all')}

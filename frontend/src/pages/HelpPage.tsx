@@ -104,8 +104,8 @@ export default function HelpPage() {
 
   return (
     <AppShell>
-      <div className="px-4 md:px-7 py-5 md:py-7">
-        <h1 className="font-display font-bold text-2xl md:text-[32px] uppercase tracking-wide">Nápověda</h1>
+      <div className="">
+        <h1 className="font-display font-bold text-2xl md:text-[32px] ">Nápověda</h1>
         <p className="text-ink-muted mt-1">Odpovědi na časté otázky. Nenašel jsi, co hledáš? Napiš nám dole.</p>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5 mt-5 items-start">

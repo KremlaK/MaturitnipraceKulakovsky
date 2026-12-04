@@ -36,7 +36,7 @@ function AddExpenseModal({ carId, onClose, onCreated }: Props) {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 uppercase tracking-wider">Nový výdaj</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Nový výdaj</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -97,14 +97,14 @@ function AddExpenseModal({ carId, onClose, onCreated }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 border border-panel-border text-ink-muted hover:text-ink hover:border-accent py-2 rounded font-mono-gauge text-sm uppercase tracking-wider"
+              className="flex-1 border border-panel-border text-ink-muted hover:text-ink hover:border-accent py-2 rounded font-mono-gauge text-sm "
             >
               Zrušit
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm uppercase tracking-wider disabled:opacity-50"
+              className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
               {loading ? 'Ukládám...' : 'Přidat'}
             </button>

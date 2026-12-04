@@ -151,8 +151,8 @@ function CarDetailPage() {
   const actionClass = 'h-9 px-3 rounded-lg border border-panel-border bg-panel text-ink hover:border-ink-muted text-sm inline-flex items-center gap-1.5';
 
   return (
-    <AppShell onFuel={() => setShowFuelModal(true)}>
-    <div className="px-4 md:px-7 py-5 md:py-7">
+    <AppShell>
+    <div className="">
       <div className="max-w-5xl">
         <div className="flex justify-between items-center gap-3 flex-wrap mb-4">
           <Link to={`/cars/${id}`} className="text-ink-muted hover:text-ink text-sm inline-flex items-center gap-1.5">
@@ -207,22 +207,22 @@ function CarDetailPage() {
             <div className="flex justify-between items-start gap-4 flex-wrap">
               <div>
                 <p className="label-caps text-xs text-ink-muted mb-1">Kniha údržby</p>
-                <h1 className="font-display font-bold text-2xl md:text-[32px] leading-none tracking-wide">{car.make} {car.model}</h1>
+                <h1 className="font-display font-bold text-2xl md:text-[32px] leading-none ">{car.make} {car.model}</h1>
               </div>
               {car.licensePlate && <LicensePlate plate={car.licensePlate} />}
             </div>
 
             <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-panel-border">
               <div>
-                <p className="text-ink-muted text-xs uppercase tracking-wider">Rok</p>
+                <p className="text-ink-muted text-xs ">Rok</p>
                 <p className="font-mono-gauge text-ink">{car.year || '—'}</p>
               </div>
               <div>
-                <p className="text-ink-muted text-xs uppercase tracking-wider">Nájezd</p>
+                <p className="text-ink-muted text-xs ">Nájezd</p>
                 <p className="font-mono-gauge text-ink">{car.mileage?.toLocaleString('cs-CZ')} km</p>
               </div>
               <div>
-                <p className="text-ink-muted text-xs uppercase tracking-wider">VIN</p>
+                <p className="text-ink-muted text-xs ">VIN</p>
                 <p className="font-mono-gauge text-ink text-sm">{car.vin || '—'}</p>
               </div>
             </div>
@@ -231,7 +231,7 @@ function CarDetailPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <div className="bg-panel border border-panel-border rounded-lg p-3 text-center">
-            <p className="text-ink-muted text-xs uppercase tracking-wider">Spotřeba</p>
+            <p className="text-ink-muted text-xs ">Spotřeba</p>
             <p className="font-mono-gauge text-accent font-bold text-lg">
               {fuelStats?.averageConsumption !== null && fuelStats?.averageConsumption !== undefined
                 ? fuelStats.averageConsumption.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '—'}
@@ -239,19 +239,19 @@ function CarDetailPage() {
             </p>
           </div>
           <div className="bg-panel border border-panel-border rounded-lg p-3 text-center">
-            <p className="text-ink-muted text-xs uppercase tracking-wider">Palivo</p>
+            <p className="text-ink-muted text-xs ">Palivo</p>
             <p className="font-mono-gauge text-ink font-bold text-lg">
               {Math.round(fuelStats?.totalSpent || 0).toLocaleString('cs-CZ')} Kč
             </p>
           </div>
           <div className="bg-panel border border-panel-border rounded-lg p-3 text-center">
-            <p className="text-ink-muted text-xs uppercase tracking-wider">Servis+Výd.</p>
+            <p className="text-ink-muted text-xs ">Servis+Výd.</p>
             <p className="font-mono-gauge text-ink font-bold text-lg">
               {Math.round(totalServiceCost + totalExpensesCost).toLocaleString('cs-CZ')} Kč
             </p>
           </div>
           <div className="bg-panel border border-accent/40 rounded-lg p-3 text-center">
-            <p className="text-ink-muted text-xs uppercase tracking-wider">Celkem</p>
+            <p className="text-ink-muted text-xs ">Celkem</p>
             <p className="font-mono-gauge text-accent font-bold text-lg">
               {Math.round(totalOverallCost).toLocaleString('cs-CZ')} Kč
             </p>
@@ -277,7 +277,7 @@ function CarDetailPage() {
         {activeTab === 'service' && (
           <>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-ink font-display font-semibold uppercase tracking-wider text-sm">Servisní knížka</h2>
+              <h2 className="text-ink font-display font-semibold text-sm">Servisní knížka</h2>
               <button
                 onClick={() => setShowServiceModal(true)}
                 className="bg-accent hover:brightness-110 text-on-accent px-4 py-2 rounded font-mono-gauge text-sm font-bold"
@@ -335,7 +335,7 @@ function CarDetailPage() {
         {activeTab === 'fuel' && (
           <>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-ink font-display font-semibold uppercase tracking-wider text-sm">Tankování</h2>
+              <h2 className="text-ink font-display font-semibold text-sm">Tankování</h2>
               <button
                 onClick={() => setShowFuelModal(true)}
                 className="bg-accent hover:brightness-110 text-on-accent px-4 py-2 rounded font-mono-gauge text-sm font-bold"
@@ -380,7 +380,7 @@ function CarDetailPage() {
         {activeTab === 'expenses' && (
           <>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-ink font-display font-semibold uppercase tracking-wider text-sm">Výdaje</h2>
+              <h2 className="text-ink font-display font-semibold text-sm">Výdaje</h2>
               <button
                 onClick={() => setShowExpenseModal(true)}
                 className="bg-accent hover:brightness-110 text-on-accent px-4 py-2 rounded font-mono-gauge text-sm font-bold"
@@ -427,7 +427,7 @@ function CarDetailPage() {
         {activeTab === 'reminders' && (
           <>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-ink font-display font-semibold uppercase tracking-wider text-sm">Kontrolky</h2>
+              <h2 className="text-ink font-display font-semibold text-sm">Kontrolky</h2>
               <button
                 onClick={() => setShowReminderModal(true)}
                 className="bg-accent hover:brightness-110 text-on-accent px-4 py-2 rounded font-mono-gauge text-sm font-bold"
@@ -491,7 +491,7 @@ function CarDetailPage() {
         {activeTab === 'gallery' && (
           <>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-ink font-display font-semibold uppercase tracking-wider text-sm">Galerie</h2>
+              <h2 className="text-ink font-display font-semibold text-sm">Galerie</h2>
               <button
                 onClick={() => setShowPhotoModal(true)}
                 className="bg-accent hover:brightness-110 text-on-accent px-4 py-2 rounded font-mono-gauge text-sm font-bold"

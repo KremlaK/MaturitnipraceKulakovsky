@@ -47,7 +47,7 @@ function Gauge({ value, max, label, unit = 'Kč' }: Props) {
       <p className="font-mono-gauge text-2xl font-bold text-ink -mt-2">
         {value.toLocaleString('cs-CZ')} <span className="text-sm text-ink-muted">{unit}</span>
       </p>
-      <p className="text-ink-muted text-xs uppercase tracking-wider mt-1">{label}</p>
+      <p className="text-ink-muted text-xs mt-1">{label}</p>
     </div>
   );
 }

@@ -1,148 +1,52 @@
 @import "tailwindcss";
 
-/* Tmavý motiv se zapíná atributem data-theme="dark" na <html> (ThemeContext) */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
 @theme {
-  --font-sans: "Barlow", system-ui, sans-serif;
-  --font-display: "Barlow Condensed", "Barlow", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-mono: Arial, Helvetica, sans-serif;
 
-  /* Názvy tokenů: asphalt = pozadí stránky, asphalt-light = pole formulářů,
-     panel = karty, panel-border = linky, ink = text, accent = jediná výrazná barva */
-  --color-asphalt: var(--c-asphalt);
-  --color-asphalt-light: var(--c-asphalt-light);
-  --color-panel: var(--c-panel);
-  --color-panel-border: var(--c-panel-border);
-  --color-ink: var(--c-ink);
-  --color-ink-muted: var(--c-ink-muted);
-  --color-accent: var(--c-accent);
-  --color-accent-soft: var(--c-accent-soft);
-  --color-on-accent: var(--c-on-accent);
-  --color-warning-red: var(--c-danger);
-  --color-ok: var(--c-ok);
+  /* Názvy tokenů zůstaly z dřívějška: asphalt = pozadí stránky, asphalt-light = šedé pozadí
+     (pole, řádky), panel = bílé boxy, panel-border = šedé čáry, accent = modrá tlačítka */
+  --color-asphalt: #f2f2f2;
+  --color-asphalt-light: #f7f7f7;
+  --color-panel: #ffffff;
+  --color-panel-border: #cccccc;
+  --color-ink: #222222;
+  --color-ink-muted: #666666;
+  --color-accent: #1a6fd1;
+  --color-accent-soft: #e6f0fb;
+  --color-on-accent: #ffffff;
+  --color-warning-red: #c82333;
+  --color-ok: #2e7d32;
 }
 
-/* Světlý motiv (výchozí): výkresový papír */
-:root {
-  --c-asphalt: #f6f4ef;
-  --c-asphalt-light: #efece5;
-  --c-panel: #fbfaf7;
-  --c-panel-border: #d9d3c7;
-  --c-grid: #e4dfd4;
-  --c-ink: #23211e;
-  --c-ink-muted: #5f5a52;
-  --c-accent: #b5370f;
-  --c-accent-soft: #f6e3da;
-  --c-on-accent: #ffffff;
-  --c-danger: #a3241a;
-  --c-ok: #2f6b4f;
-  color-scheme: light;
-}
-
-/* Tmavý motiv */
-:root[data-theme="dark"] {
-  --c-asphalt: #15171a;
-  --c-asphalt-light: #1f2226;
-  --c-panel: #1b1e22;
-  --c-panel-border: #34383e;
-  --c-grid: #24272c;
-  --c-ink: #e9e5dc;
-  --c-ink-muted: #a39d92;
-  --c-accent: #ff7a45;
-  --c-accent-soft: #3a2219;
-  --c-on-accent: #1a0d07;
-  --c-danger: #ff8a7a;
-  --c-ok: #7fc8a3;
-  color-scheme: dark;
+/* Žádné zaoblené rohy – všude hranaté boxy a tlačítka */
+*, *::before, *::after {
+  border-radius: 0 !important;
 }
 
 body {
-  background-color: var(--c-asphalt);
-  background-image: radial-gradient(var(--c-grid) 1px, transparent 1px);
-  background-size: 20px 20px;
-  color: var(--c-ink);
-  font-family: var(--font-sans);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  background-color: #f2f2f2;
+  color: #222222;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
 }
 
-/* Čísla: monospace se zarovnanými číslicemi (km, Kč, litry, data v tabulkách) */
-.font-mono-gauge {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Čísla uvnitř běžného textu: stejné písmo, jen zarovnané číslice */
+/* Dříve „úzké“ nadpisy a monospace čísla – teď obyčejné písmo */
+.font-mono-gauge,
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Popisky ve stylu technického výkresu */
 .label-caps {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: bold;
+}
+
+a {
+  color: inherit;
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-accent);
-  outline-offset: 2px;
-}
-
-/* Garáž: příjezd patra při přepnutí (nahoru / dolů) */
-@keyframes floor-in-up {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes floor-in-down {
-  from { opacity: 0; transform: translateY(-18px); }
-  to { opacity: 1; transform: none; }
-}
-.floor-up { animation: floor-in-up 0.28s ease-out; }
-.floor-down { animation: floor-in-down 0.28s ease-out; }
-
-/* Rolovací vrata vytažená nahoru – lamely jako na výkresu */
-.garage-door {
-  background-image: repeating-linear-gradient(to bottom, transparent 0 7px, var(--c-panel-border) 7px 8px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .floor-up, .floor-down { animation: none; }
-}
-
-/* Ilustrovaná garáž – barvy scény pro světlý a tmavý motiv */
-:root {
-  --g-ceiling: #cfcbc3;
-  --g-wall: #e4e0d8;
-  --g-side: #d3cfc6;
-  --g-floor-far: #b3aea5;
-  --g-floor-near: #d6d2c9;
-  --g-edge: #a39e94;
-  --g-column: #d9d5cc;
-  --g-line: #ffffff;
-  --g-paint: #d9b23a;
-  --g-light: #fffaf0;
-  --g-pool: 0.28;
-}
-:root[data-theme="dark"] {
-  --g-ceiling: #17191c;
-  --g-wall: #24272b;
-  --g-side: #1d2024;
-  --g-floor-far: #15171a;
-  --g-floor-near: #2a2e33;
-  --g-edge: #3a3f46;
-  --g-column: #2c3036;
-  --g-line: #d9d9d9;
-  --g-paint: #b8962f;
-  --g-light: #fff4d6;
-  --g-pool: 0.22;
-}
-
-/* auto ve stání lehce „nadjede“ při najetí myší */
-.garage-car { transition: transform 0.18s ease-out; }
-.garage-car:hover, .garage-car:focus-visible { transform: translateY(-3px); }
-@media (prefers-reduced-motion: reduce) {
-  .garage-car { transition: none; }
-  .garage-car:hover, .garage-car:focus-visible { transform: none; }
+  outline: 2px solid #1a6fd1;
+  outline-offset: 1px;
 }

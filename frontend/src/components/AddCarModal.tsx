@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { createCar, makeCutout, type CarInput } from '../api/cars';
+import { createCar, type CarInput } from '../api/cars';
 import { CAR_MAKES, CAR_MAKE_NAMES } from '../data/carMakes';
 import { decodeVin } from '../api/vin';
 import CarPhotoField from './CarPhotoField';
@@ -23,9 +23,6 @@ function findKnownModel(make: string, value: string): string | null {
 function AddCarModal({ onClose, onCreated }: Props) {
   const [form, setForm] = useState<CarInput>({ make: '', model: '' });
   const [error, setError] = useState('');
-  const [stage, setStage] = useState<'saving' | 'cutout' | null>(null);
-  // auto je uložené, jen se nepovedlo vystřihnout z fotky – tlačítko pak jen zavře okno
-  const [savedWithWarning, setSavedWithWarning] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [vinLoading, setVinLoading] = useState(false);
@@ -81,38 +78,24 @@ function AddCarModal({ onClose, onCreated }: Props) {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (savedWithWarning) return onClose();
     setError('');
     setLoading(true);
-    setStage('saving');
 
     try {
-      const created = await createCar(form);
-      if (form.photoUrl) {
-        setStage('cutout');
-        try {
-          await makeCutout(created.id);
-        } catch (err) {
-          onCreated();
-          setSavedWithWarning(true);
-          setError(`Auto je uložené, ale z fotky se ho nepodařilo vystřihnout: ${getErrorMessage(err, 'neznámá chyba')} V garáži se zatím ukáže kresba.`);
-          return;
-        }
-      }
+      await createCar(form);
       onCreated();
       onClose();
     } catch (err) {
       setError(getErrorMessage(err, 'Něco se pokazilo.'));
     } finally {
       setLoading(false);
-      setStage(null);
     }
   }
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center sm:px-4 z-50">
       <div className="bg-panel border border-panel-border rounded-t-xl sm:rounded-xl p-5 sm:p-6 w-full sm:max-w-md max-h-[92vh] overflow-y-auto pb-[max(20px,env(safe-area-inset-bottom))]">
-        <h2 className="text-ink font-display font-semibold text-lg mb-4 uppercase tracking-wider">Přidat auto</h2>
+        <h2 className="text-ink font-display font-semibold text-lg mb-4 ">Přidat auto</h2>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -130,7 +113,7 @@ function AddCarModal({ onClose, onCreated }: Props) {
                 type="button"
                 onClick={handleDecodeVin}
                 disabled={vinLoading}
-                className="px-3 py-2 rounded border border-accent text-accent hover:bg-accent hover:text-on-accent text-xs font-mono-gauge font-bold uppercase whitespace-nowrap disabled:opacity-50"
+                className="px-3 py-2 rounded border border-accent text-accent hover:bg-accent hover:text-on-accent text-xs font-mono-gauge font-bold whitespace-nowrap disabled:opacity-50"
               >
                 {vinLoading ? 'Načítám…' : 'Načíst z VIN'}
               </button>
@@ -239,15 +222,9 @@ function AddCarModal({ onClose, onCreated }: Props) {
 
           <CarPhotoField
             url={form.photoUrl ?? null}
-            view={form.photoView ?? 'FRONT'}
-            onChange={({ url, view }) => setForm({ ...form, photoUrl: url, photoView: view })}
+            onChange={(url) => setForm({ ...form, photoUrl: url })}
           />
 
-          {stage === 'cutout' && (
-            <p role="status" className="text-sm text-ink-muted border border-panel-border rounded px-3 py-2 bg-asphalt-light">
-              Vystřihujeme auto z fotky pro garáž. Trvá to pár sekund…
-            </p>
-          )}
           {error && (
             <p className="text-warning-red text-sm font-mono-gauge border border-warning-red/30 bg-warning-red/10 rounded px-3 py-2">
               {error}
@@ -258,16 +235,16 @@ function AddCarModal({ onClose, onCreated }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 border border-panel-border text-ink-muted hover:text-ink hover:border-ink-muted py-2 rounded font-mono-gauge text-sm uppercase tracking-wider"
+              className="flex-1 border border-panel-border text-ink-muted hover:text-ink hover:border-ink-muted py-2 rounded font-mono-gauge text-sm "
             >
               Zrušit
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm uppercase tracking-wider disabled:opacity-50"
+              className="flex-1 bg-accent hover:brightness-110 text-on-accent py-2 rounded font-mono-gauge font-bold text-sm disabled:opacity-50"
             >
-              {stage === 'cutout' ? 'Vystřihuji auto…' : loading ? 'Ukládám…' : savedWithWarning ? 'Zavřít' : 'Přidat'}
+              {loading ? 'Ukládám...' : 'Přidat'}
             </button>
           </div>
         </form>

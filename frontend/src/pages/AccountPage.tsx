@@ -5,7 +5,6 @@ import Icon from '../components/Icon';
 import StationManager from '../components/StationManager';
 import { PasswordField, StrengthMeter } from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { changePassword, resendVerification, updateProfile } from '../api/auth';
 import { getErrorMessage } from '../api/axios';
 import { fieldClass, labelClass } from '../lib/ui';
@@ -26,7 +25,6 @@ const button = 'h-11 px-5 rounded bg-accent text-on-accent label-caps text-sm di
 
 export default function AccountPage() {
   const { user, updateUser, replaceToken, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const [name, setName] = useState(user?.name ?? '');
   const [profileMsg, setProfileMsg] = useState('');
   const [verifyMsg, setVerifyMsg] = useState('');
@@ -79,8 +77,8 @@ export default function AccountPage() {
 
   return (
     <AppShell>
-      <div className="px-4 md:px-7 py-5 md:py-7 max-w-5xl">
-        <h1 className="font-display font-bold text-2xl md:text-[32px] uppercase tracking-wide mb-5">Můj účet</h1>
+      <div className="max-w-5xl">
+        <h1 className="font-display font-bold text-2xl md:text-[32px] mb-5">Můj účet</h1>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
           <div className="space-y-5">
             <Section title="Profil">
@@ -138,9 +136,6 @@ export default function AccountPage() {
 
             <Section title="Ostatní">
               <div className="flex flex-col divide-y divide-panel-border -my-2">
-                <button onClick={toggleTheme} className="flex items-center gap-3 py-3 text-left">
-                  <Icon name={theme === 'dark' ? 'sun' : 'moon'} /> {theme === 'dark' ? 'Přepnout na světlý motiv' : 'Přepnout na tmavý motiv'}
-                </button>
                 <Link to="/help" className="flex items-center gap-3 py-3"><Icon name="help" /> Nápověda a nahlášení chyby</Link>
                 <Link to="/reviews" className="flex items-center gap-3 py-3"><Icon name="star" /> Recenze aplikace</Link>
                 <button onClick={logout} className="flex items-center gap-3 py-3 text-left text-warning-red"><Icon name="logout" /> Odhlásit se</button>

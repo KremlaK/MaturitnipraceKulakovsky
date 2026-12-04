@@ -1,9 +1,11 @@
 // Sdílené třídy formulářů a drobné pomocné funkce pro UI
 export const fieldClass =
-  'w-full h-12 px-3 rounded bg-asphalt-light text-ink border border-panel-border focus:outline-none focus:border-accent text-base';
-export const labelClass = 'block label-caps text-xs text-ink-muted mb-1';
+  'w-full h-10 px-2 bg-white text-ink border border-[#aaa] focus:outline-none focus:border-accent';
+export const labelClass = 'block text-sm font-bold mb-1';
 export const primaryButton =
-  'w-full h-12 rounded bg-accent text-on-accent label-caps text-base disabled:opacity-50 inline-flex items-center justify-center gap-2';
+  'w-full h-10 bg-accent text-white font-bold hover:bg-[#155bb0] disabled:opacity-60';
+export const buttonClass = 'px-4 py-2 bg-accent text-white font-bold hover:bg-[#155bb0] disabled:opacity-60';
+export const secondaryButton = 'px-4 py-2 bg-[#e0e0e0] text-ink border border-[#aaa] hover:bg-[#d0d0d0]';
 
 /** Jednoduchý odhad síly hesla 0–4 (délka a různorodost znaků). */
 export function passwordStrength(pw: string) {

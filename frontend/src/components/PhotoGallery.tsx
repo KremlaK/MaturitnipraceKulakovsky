@@ -24,7 +24,7 @@ function PhotoGallery({ photos, onDelete }: Props) {
             onClick={() => setLightboxPhoto(photo)}
           >
             <img src={photo.url} alt={photo.caption || ''} className="w-full h-32 object-cover" />
-            <div className="absolute top-1 left-1 bg-black/70 text-accent text-[10px] font-mono-gauge px-1.5 py-0.5 rounded uppercase">
+            <div className="absolute top-1 left-1 bg-black/70 text-accent text-[10px] font-mono-gauge px-1.5 py-0.5 rounded ">
               {PHOTO_CATEGORY_LABELS[photo.category]}
             </div>
             <button

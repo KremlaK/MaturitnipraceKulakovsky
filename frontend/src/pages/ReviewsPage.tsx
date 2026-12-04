@@ -71,8 +71,8 @@ export default function ReviewsPage() {
 
   return (
     <AppShell>
-      <div className="px-4 md:px-7 py-5 md:py-7">
-        <h1 className="font-display font-bold text-2xl md:text-[32px] uppercase tracking-wide">Recenze</h1>
+      <div className="">
+        <h1 className="font-display font-bold text-2xl md:text-[32px] ">Recenze</h1>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-5 mt-5 items-start">
           <div className="space-y-5">
             <Panel title="Hodnocení uživatelů">

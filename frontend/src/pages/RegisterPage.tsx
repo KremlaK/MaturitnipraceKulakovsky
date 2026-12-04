@@ -43,7 +43,7 @@ function RegisterPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="reg-name" className={labelClass}>Jméno <span className="normal-case tracking-normal font-normal">(nepovinné)</span></label>
+          <label htmlFor="reg-name" className={labelClass}>Jméno <span className="font-normal">(nepovinné)</span></label>
           <input id="reg-name" type="text" autoComplete="given-name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={fieldClass} />
         </div>
         <div>

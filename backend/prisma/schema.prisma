@@ -41,8 +41,6 @@ model Car {
   mileage        Int?          @default(0)
   bodyType       BodyType?
   photoView      CarPhotoView?
-  // fotka auta s odstraněným pozadím (vystřižené auto pro garáž)
-  photoCutoutUrl String?
   notes          String?
   photoUrl       String?
   createdAt      DateTime      @default(now())

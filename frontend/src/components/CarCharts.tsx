@@ -36,7 +36,7 @@ function CarCharts({ stats }: Props) {
     <div className="space-y-6">
       {/* Měsíční náklady */}
       <div className="bg-panel border border-panel-border rounded-xl p-4">
-        <h3 className="text-ink font-display font-semibold mb-4 text-sm uppercase tracking-wider">Náklady podle měsíců</h3>
+        <h3 className="text-ink font-display font-semibold mb-4 text-sm ">Náklady podle měsíců</h3>
         {monthlyData.length === 0 ? (
           <p className="text-ink-muted text-sm font-mono-gauge">Zatím nejsou žádná data.</p>
         ) : (
@@ -62,7 +62,7 @@ function CarCharts({ stats }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Náklady podle kategorií */}
         <div className="bg-panel border border-panel-border rounded-xl p-4">
-          <h3 className="text-ink font-display font-semibold mb-4 text-sm uppercase tracking-wider">Podle kategorií</h3>
+          <h3 className="text-ink font-display font-semibold mb-4 text-sm ">Podle kategorií</h3>
           {categoryData.length === 0 ? (
             <p className="text-ink-muted text-sm font-mono-gauge">Zatím nejsou žádná data.</p>
           ) : (
@@ -92,7 +92,7 @@ function CarCharts({ stats }: Props) {
 
         {/* Vývoj spotřeby */}
         <div className="bg-panel border border-panel-border rounded-xl p-4">
-          <h3 className="text-ink font-display font-semibold mb-4 text-sm uppercase tracking-wider">Vývoj spotřeby</h3>
+          <h3 className="text-ink font-display font-semibold mb-4 text-sm ">Vývoj spotřeby</h3>
           {stats.consumptionTrend.length === 0 ? (
             <p className="text-ink-muted text-sm font-mono-gauge">Potřeba alespoň 2 tankování do plna.</p>
           ) : (

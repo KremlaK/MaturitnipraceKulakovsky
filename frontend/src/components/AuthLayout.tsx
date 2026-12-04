@@ -1,22 +1,18 @@
 import { useState, type ReactNode } from 'react';
-import Icon from './Icon';
 import { fieldClass, labelClass, passwordStrength } from '../lib/ui';
 
 // Společný vzhled přihlášení, registrace a obnovy hesla
 export default function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-6">
-          <Icon name="logo" size={40} className="text-accent mx-auto mb-2" />
-          <p className="text-3xl font-display font-bold text-ink tracking-[0.08em]">AUTOAPP</p>
-          <p className="text-ink-muted text-sm mt-1">Digitální garáž a servisní knížka</p>
-        </div>
-        <div className="bg-panel border border-panel-border rounded-lg p-6 sm:p-8">
-          <h1 className="label-caps text-lg mb-5">{title}</h1>
+    <div className="min-h-screen flex items-start sm:items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        <p className="text-center text-3xl font-bold text-[#1f3a5f] mb-1">AutoApp</p>
+        <p className="text-center text-ink-muted text-sm mb-5">Evidence aut, tankování a servisu</p>
+        <div className="bg-white border border-panel-border p-5">
+          <h1 className="text-xl font-bold mb-4">{title}</h1>
           {children}
         </div>
-        {footer && <div className="text-center mt-5 text-sm text-ink-muted">{footer}</div>}
+        {footer && <div className="text-center mt-4 text-sm">{footer}</div>}
       </div>
     </div>
   );
